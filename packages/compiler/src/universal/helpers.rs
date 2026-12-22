@@ -111,7 +111,7 @@ impl<'a> AstUniversalTransform<'a, '_> {
     pub(super) fn string_arg(&self, span: Span, value: &str) -> Argument<'a> {
         Argument::StringLiteral(
             self.ast()
-                .alloc_string_literal(span, self.ast().atom(value), None),
+                .alloc_string_literal(span, self.ast().str(value), None),
         )
     }
 

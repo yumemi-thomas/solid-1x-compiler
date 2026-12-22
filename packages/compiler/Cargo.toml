@@ -23,19 +23,21 @@ htmlize = { version = "1", features = ["unescape"] }
 markup5ever_rcdom = "0.39.0"
 napi = { version = "3.8", default-features = false, features = ["napi4"], optional = true }
 napi-derive = { version = "3.5", optional = true }
-oxc_allocator = "0.118"
-oxc_ast = "0.118"
-oxc_ast_visit = "0.118"
-oxc_codegen = "0.118"
-oxc_parser = "0.118"
-oxc_semantic = "0.118"
-oxc_span = "0.118"
-oxc_syntax = "0.118"
+oxc_allocator = "0.134"
+oxc_ast = "0.134"
+oxc_ast_visit = "0.134"
+oxc_codegen = "0.134"
+oxc_parser = "0.134"
+oxc_semantic = "0.134"
+oxc_span = "0.134"
+oxc_syntax = "0.134"
 serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
 # The compiler emits no wire format of its own; `serde_json` is only used to
 # prove the trace types round-trip for whatever envelope a consumer defines.
+# Reads the emitted source maps in `tests/source_map.rs`.
+oxc_sourcemap = "7"
 serde_json = "1"
 # `noop` stubs the Node-API symbols so `cargo test` can link the unit-test
 # harness (the classification-trace tests) without a Node host. Dev-only:

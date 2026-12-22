@@ -107,7 +107,7 @@ fn member_property_expression<'a, C: ComponentCalleeContext<'a>>(
                 span,
                 object,
                 ctx.ast()
-                    .expression_string_literal(span, ctx.ast().atom(property), None),
+                    .expression_string_literal(span, ctx.ast().str(property), None),
                 false,
             ),
         )

@@ -79,7 +79,7 @@ pub(crate) fn import_named<'a>(
     Statement::ImportDeclaration(ast.alloc_import_declaration(
         span,
         Some(ast.vec1(specifier)),
-        ast.string_literal(span, ast.atom(module_name), None),
+        ast.string_literal(span, ast.str(module_name), None),
         None,
         NONE,
         ImportOrExportKind::Value,
@@ -96,7 +96,7 @@ pub(crate) fn object_property<'a>(
     let key = if is_identifier_key(name) {
         ast.property_key_static_identifier(span, ast.ident(name))
     } else {
-        PropertyKey::StringLiteral(ast.alloc_string_literal(span, ast.atom(name), None))
+        PropertyKey::StringLiteral(ast.alloc_string_literal(span, ast.str(name), None))
     };
     ast.object_property_kind_object_property(
         span,
@@ -130,7 +130,7 @@ pub(crate) fn object_method_property<'a>(
     let key = if is_identifier_key(name) {
         ast.property_key_static_identifier(span, ast.ident(name))
     } else {
-        PropertyKey::StringLiteral(ast.alloc_string_literal(span, ast.atom(name), None))
+        PropertyKey::StringLiteral(ast.alloc_string_literal(span, ast.str(name), None))
     };
     let param = ast.formal_parameter(
         span,
@@ -201,7 +201,7 @@ pub(crate) fn object_getter_property_with_statements<'a>(
     let key = if is_valid_babel_identifier(name) {
         ast.property_key_static_identifier(span, ast.ident(name))
     } else {
-        PropertyKey::StringLiteral(ast.alloc_string_literal(span, ast.atom(name), None))
+        PropertyKey::StringLiteral(ast.alloc_string_literal(span, ast.str(name), None))
     };
     let params = ast.formal_parameters(span, FormalParameterKind::FormalParameter, ast.vec(), NONE);
     let body = ast.function_body(span, ast.vec(), statements);

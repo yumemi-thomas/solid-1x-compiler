@@ -76,7 +76,7 @@ pub(crate) fn component_children<'a, C: ComponentChildLower<'a>>(
                 let value = decode_html_entities(&trim_jsx_text(&text.value));
                 if !value.is_empty() {
                     values.push(ChildValue {
-                        value: ast.expression_string_literal(span, ast.atom(&value), None),
+                        value: ast.expression_string_literal(span, ast.str(&value), None),
                         kind: ChildKind::Static,
                         setup: std::vec::Vec::new(),
                         semantic_span: None,

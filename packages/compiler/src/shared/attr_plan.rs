@@ -296,7 +296,7 @@ impl<'a> AttrPlanner<'a, '_> {
                 Some(ConfidentValue::Str(value)) => {
                     *expression = self.ast().expression_string_literal(
                         expression.span(),
-                        self.ast().atom(&value),
+                        self.ast().str(&value),
                         None,
                     );
                 }
@@ -514,7 +514,7 @@ impl<'a> AttrPlanner<'a, '_> {
                 PlanValue::Expr(value) => value.clone_in(self.allocator),
                 PlanValue::Literal(value) => {
                     self.ast()
-                        .expression_string_literal(plan.span, self.ast().atom(value), None)
+                        .expression_string_literal(plan.span, self.ast().str(value), None)
                 }
                 PlanValue::None => self.ast().expression_boolean_literal(plan.span, true),
             };
@@ -629,7 +629,7 @@ impl<'a> AttrPlanner<'a, '_> {
     fn stateful_value_child(&self, plan: &AttrPlan<'a>) -> JSXChild<'a> {
         match &plan.value {
             PlanValue::Literal(text) => {
-                let atom = self.ast().atom(text);
+                let atom = self.ast().str(text);
                 self.ast().jsx_child_text(plan.span, atom, Some(atom))
             }
             PlanValue::Expr(expression) => self.ast().jsx_child_expression_container(
@@ -674,7 +674,7 @@ impl<'a> AttrPlanner<'a, '_> {
     /// Babel converts string styles to template literals so a multi-line
     /// string survives the no-`inlineStyles` wrap.
     pub(crate) fn style_string_template_literal(&self, span: Span, text: &str) -> Expression<'a> {
-        let raw = self.ast().atom(text);
+        let raw = self.ast().str(text);
         let quasi = self.ast().template_element(
             SPAN,
             TemplateElementValue {
@@ -1073,7 +1073,7 @@ impl<'a> AttrPlanner<'a, '_> {
                             expression.clone_in(self.allocator),
                             oxc_ast::ast::LogicalOperator::Or,
                             self.ast()
-                                .expression_string_literal(SPAN, self.ast().atom(""), None),
+                                .expression_string_literal(SPAN, self.ast().str(""), None),
                         ),
                     );
                     quasis.push(if is_last {
@@ -1111,7 +1111,7 @@ impl<'a> AttrPlanner<'a, '_> {
             let elements =
                 self.ast()
                     .vec_from_iter(quasis.into_iter().enumerate().map(|(index, raw)| {
-                        let atom = self.ast().atom(&raw);
+                        let atom = self.ast().str(&raw);
                         self.ast().template_element(
                             SPAN,
                             TemplateElementValue {

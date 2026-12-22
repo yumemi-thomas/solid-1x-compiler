@@ -914,9 +914,9 @@ impl<'a> AstDomTransform<'a, '_> {
             Some(previous) => self.static_member_expression(child.span, previous, "nextSibling"),
             None => self.static_member_expression(child.span, parent_id, "firstChild"),
         };
-        let tag =
-            self.ast()
-                .expression_string_literal(child.span, self.ast().atom(&tag_name), None);
+        let tag = self
+            .ast()
+            .expression_string_literal(child.span, self.ast().str(&tag_name), None);
         Ok(self.call_identifier(child.span, "_$getNextMatch", vec![base, tag]))
     }
 
@@ -1132,7 +1132,7 @@ impl<'a> AstDomTransform<'a, '_> {
 
         let tag = self
             .ast()
-            .expression_string_literal(span, self.ast().atom(tag_name), None);
+            .expression_string_literal(span, self.ast().str(tag_name), None);
 
         if index == 0 {
             self.template_state.uses_get_first_child = true;

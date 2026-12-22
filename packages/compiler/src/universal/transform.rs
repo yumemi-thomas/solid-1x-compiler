@@ -577,7 +577,7 @@ impl<'a, 'source> AstUniversalTransform<'a, 'source> {
                 if let Some(directive) = key.strip_prefix("use:") {
                     let value = self.ast().expression_string_literal(
                         value.span,
-                        self.ast().atom(&value.value),
+                        self.ast().str(&value.value),
                         None,
                     );
                     let statement =
@@ -588,7 +588,7 @@ impl<'a, 'source> AstUniversalTransform<'a, 'source> {
                 // Babel passes the raw attribute source string through.
                 let value = self.ast().expression_string_literal(
                     value.span,
-                    self.ast().atom(&value.value),
+                    self.ast().str(&value.value),
                     None,
                 );
                 self.add_static_attr(
@@ -776,7 +776,7 @@ impl<'a, 'source> AstUniversalTransform<'a, 'source> {
                                 Some(JSXAttributeValue::StringLiteral(value)) => {
                                     self.ast().expression_string_literal(
                                         value.span,
-                                        self.ast().atom(&value.value),
+                                        self.ast().str(&value.value),
                                         None,
                                     )
                                 }

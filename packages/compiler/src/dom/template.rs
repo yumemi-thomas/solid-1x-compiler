@@ -532,8 +532,8 @@ impl<'a> AstDomTransform<'a, '_> {
         let element = self.ast().template_element(
             span,
             TemplateElementValue {
-                raw: self.ast().atom(value),
-                cooked: Some(self.ast().atom(value)),
+                raw: self.ast().str(value),
+                cooked: Some(self.ast().str(value)),
             },
             true,
             true,
@@ -549,7 +549,7 @@ impl<'a> AstDomTransform<'a, '_> {
             .vec_from_iter(self.template_state.delegated_events.iter().map(|event| {
                 ArrayExpressionElement::StringLiteral(self.ast().alloc_string_literal(
                     span,
-                    self.ast().atom(event),
+                    self.ast().str(event),
                     None,
                 ))
             }));

@@ -63,7 +63,7 @@ impl<'a> AstDomTransform<'a, '_> {
                 vec![
                     elem,
                     self.ast()
-                        .expression_string_literal(span, self.ast().atom(&name), None),
+                        .expression_string_literal(span, self.ast().str(&name), None),
                     value,
                 ],
             );
@@ -85,7 +85,7 @@ impl<'a> AstDomTransform<'a, '_> {
                 toggle,
                 vec![
                     self.ast()
-                        .expression_string_literal(span, self.ast().atom(&name), None),
+                        .expression_string_literal(span, self.ast().str(&name), None),
                     value,
                 ],
             );
@@ -127,7 +127,7 @@ impl<'a> AstDomTransform<'a, '_> {
                     vec![
                         elem,
                         self.ast()
-                            .expression_string_literal(span, self.ast().atom("data"), None),
+                            .expression_string_literal(span, self.ast().str("data"), None),
                         value,
                     ],
                 );
@@ -143,7 +143,7 @@ impl<'a> AstDomTransform<'a, '_> {
                 vec![
                     elem,
                     self.ast()
-                        .expression_string_literal(span, self.ast().atom(&name), None),
+                        .expression_string_literal(span, self.ast().str(&name), None),
                     value,
                 ],
             );
@@ -182,7 +182,7 @@ impl<'a> AstDomTransform<'a, '_> {
                     vec![
                         elem,
                         self.ast()
-                            .expression_string_literal(span, self.ast().atom(&name), None),
+                            .expression_string_literal(span, self.ast().str(&name), None),
                         value,
                     ],
                 );
@@ -202,9 +202,9 @@ impl<'a> AstDomTransform<'a, '_> {
                 vec![
                     elem,
                     self.ast()
-                        .expression_string_literal(span, self.ast().atom(ns), None),
+                        .expression_string_literal(span, self.ast().str(ns), None),
                     self.ast()
-                        .expression_string_literal(span, self.ast().atom(&name), None),
+                        .expression_string_literal(span, self.ast().str(&name), None),
                     value,
                 ],
             );
@@ -224,7 +224,7 @@ impl<'a> AstDomTransform<'a, '_> {
             vec![
                 elem,
                 self.ast()
-                    .expression_string_literal(span, self.ast().atom(&name), None),
+                    .expression_string_literal(span, self.ast().str(&name), None),
                 value,
             ],
         )

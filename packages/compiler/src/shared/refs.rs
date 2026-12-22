@@ -131,7 +131,7 @@ pub(crate) fn callable_test<'a>(
             value.clone_in(allocator),
         ),
         oxc_ast::ast::BinaryOperator::StrictEquality,
-        ast.expression_string_literal(span, ast.atom("function"), None),
+        ast.expression_string_literal(span, ast.str("function"), None),
     );
     typeof_ref
 }

@@ -251,7 +251,7 @@ impl<'a> AstDomTransform<'a, '_> {
                     self.ast().expression_boolean_literal(attr.span, true)
                 } else {
                     self.ast()
-                        .expression_string_literal(attr.span, self.ast().atom(""), None)
+                        .expression_string_literal(attr.span, self.ast().str(""), None)
                 },
             )),
             Some(JSXAttributeValue::StringLiteral(value)) => {
@@ -260,7 +260,7 @@ impl<'a> AstDomTransform<'a, '_> {
                     attr.span,
                     &name,
                     self.ast()
-                        .expression_string_literal(attr.span, self.ast().atom(&value), None),
+                        .expression_string_literal(attr.span, self.ast().str(&value), None),
                 ))
             }
             Some(JSXAttributeValue::ExpressionContainer(container)) => {

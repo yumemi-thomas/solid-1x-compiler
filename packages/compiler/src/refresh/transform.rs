@@ -889,11 +889,7 @@ impl<'a> RefreshTransform<'a> {
                 self.allocator,
                 SPAN,
                 "location",
-                Expression::StringLiteral(ast.alloc_string_literal(
-                    SPAN,
-                    ast.atom(&location),
-                    None,
-                )),
+                Expression::StringLiteral(ast.alloc_string_literal(SPAN, ast.str(&location), None)),
             ));
         }
         if self.config.granular {
@@ -908,7 +904,7 @@ impl<'a> RefreshTransform<'a> {
                 "signature",
                 Expression::StringLiteral(ast.alloc_string_literal(
                     SPAN,
-                    ast.atom(&signature),
+                    ast.str(&signature),
                     None,
                 )),
             ));
@@ -932,7 +928,7 @@ impl<'a> RefreshTransform<'a> {
         ));
         arguments.push(Argument::StringLiteral(ast.alloc_string_literal(
             SPAN,
-            ast.atom(name),
+            ast.str(name),
             None,
         )));
         arguments.push(expression_to_argument(component));
@@ -963,7 +959,7 @@ impl<'a> RefreshTransform<'a> {
         ));
         arguments.push(Argument::StringLiteral(ast.alloc_string_literal(
             SPAN,
-            ast.atom(name),
+            ast.str(name),
             None,
         )));
         arguments.push(expression_to_argument(call));
@@ -1122,7 +1118,7 @@ impl<'a> RefreshTransform<'a> {
         let mut arguments = ast.vec();
         arguments.push(Argument::StringLiteral(ast.alloc_string_literal(
             SPAN,
-            ast.atom(self.config.bundler.as_str()),
+            ast.str(self.config.bundler.as_str()),
             None,
         )));
         arguments.push(expression_to_argument(self.hot_expression()));
@@ -1186,7 +1182,7 @@ impl<'a> RefreshTransform<'a> {
             let mut arguments = ast.vec();
             arguments.push(Argument::StringLiteral(ast.alloc_string_literal(
                 SPAN,
-                ast.atom(self.config.bundler.as_str()),
+                ast.str(self.config.bundler.as_str()),
                 None,
             )));
             arguments.push(expression_to_argument(self.hot_expression()));

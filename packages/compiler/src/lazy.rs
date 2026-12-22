@@ -229,7 +229,7 @@ impl<'a> VisitMut<'a> for Rewriter<'a> {
             call.arguments
                 .push(Argument::StringLiteral(ast.alloc_string_literal(
                     Span::new(0, 0),
-                    ast.atom(&value),
+                    ast.str(&value),
                     None,
                 )));
         }

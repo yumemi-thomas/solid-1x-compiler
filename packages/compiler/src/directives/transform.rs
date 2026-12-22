@@ -257,19 +257,19 @@ impl<'a> DirectivesTransform<'a> {
         let specifier = match kind {
             ImportKind::Named => ast.import_declaration_specifier_import_specifier(
                 SPAN,
-                ast.module_export_name_identifier_name(SPAN, ast.atom(&name)),
-                ast.binding_identifier(SPAN, ast.atom(&local)),
+                ast.module_export_name_identifier_name(SPAN, ast.str(&name)),
+                ast.binding_identifier(SPAN, ast.str(&local)),
                 ImportOrExportKind::Value,
             ),
             ImportKind::Default => ast.import_declaration_specifier_import_default_specifier(
                 SPAN,
-                ast.binding_identifier(SPAN, ast.atom(&local)),
+                ast.binding_identifier(SPAN, ast.str(&local)),
             ),
         };
         let import = Statement::ImportDeclaration(ast.alloc_import_declaration(
             SPAN,
             Some(ast.vec1(specifier)),
-            ast.string_literal(SPAN, ast.atom(&source), None),
+            ast.string_literal(SPAN, ast.str(&source), None),
             None,
             NONE,
             ImportOrExportKind::Value,
@@ -283,12 +283,12 @@ impl<'a> DirectivesTransform<'a> {
 
     fn identifier(&self, name: &str) -> Expression<'a> {
         let ast = self.ast();
-        ast.expression_identifier(SPAN, ast.atom(name))
+        ast.expression_identifier(SPAN, ast.str(name))
     }
 
     fn string(&self, value: &str) -> Expression<'a> {
         let ast = self.ast();
-        ast.expression_string_literal(SPAN, ast.atom(value), None)
+        ast.expression_string_literal(SPAN, ast.str(value), None)
     }
 
     /// Dev-only trailing `name` argument for the reference calls —
@@ -346,8 +346,8 @@ impl<'a> DirectivesTransform<'a> {
         let ast = self.ast();
         let specifier = ast.export_specifier(
             SPAN,
-            ast.module_export_name_identifier_reference(SPAN, ast.atom(local)),
-            ast.module_export_name_identifier_name(SPAN, ast.atom(exported)),
+            ast.module_export_name_identifier_reference(SPAN, ast.str(local)),
+            ast.module_export_name_identifier_name(SPAN, ast.str(exported)),
             ImportOrExportKind::Value,
         );
         Statement::ExportNamedDeclaration(ast.alloc_export_named_declaration(
@@ -519,7 +519,7 @@ impl<'a> DirectivesTransform<'a> {
                 declarators.push(ast.variable_declarator(
                     SPAN,
                     VariableDeclarationKind::Const,
-                    ast.binding_pattern_binding_identifier(SPAN, ast.atom(&local)),
+                    ast.binding_pattern_binding_identifier(SPAN, ast.str(&local)),
                     NONE,
                     Some(self.call(&create_local, create_args)),
                     false,
@@ -533,8 +533,8 @@ impl<'a> DirectivesTransform<'a> {
                 // literal exported name.
                 specifiers.push(ast.export_specifier(
                     SPAN,
-                    ast.module_export_name_identifier_reference(SPAN, ast.atom(&local)),
-                    ast.module_export_name_string_literal(SPAN, ast.atom(exported), None),
+                    ast.module_export_name_identifier_reference(SPAN, ast.str(&local)),
+                    ast.module_export_name_string_literal(SPAN, ast.str(exported), None),
                     ImportOrExportKind::Value,
                 ));
             }

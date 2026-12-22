@@ -25,7 +25,7 @@ pub(crate) fn lower_fragment<'a, C: ModeLower<'a>>(
             JSXChild::Text(text) => {
                 let value = decode_html_entities(&trim_jsx_text(&text.value));
                 if !value.is_empty() {
-                    values.push(ast.expression_string_literal(text.span, ast.atom(&value), None));
+                    values.push(ast.expression_string_literal(text.span, ast.str(&value), None));
                 }
             }
             JSXChild::ExpressionContainer(container) => {

@@ -164,7 +164,7 @@ impl<'a> AstDomTransform<'a, '_> {
         let callee = self.static_member_expression(span, element_id, "addEventListener");
         let event_name_expression =
             self.ast()
-                .expression_string_literal(span, self.ast().atom(event_name), None);
+                .expression_string_literal(span, self.ast().str(event_name), None);
         self.ast().statement_expression(
             span,
             self.call_expression(span, callee, vec![event_name_expression, handler]),
@@ -183,7 +183,7 @@ impl<'a> AstDomTransform<'a, '_> {
         let mut args = vec![
             self.identifier_expression(span, element_id),
             self.ast()
-                .expression_string_literal(span, self.ast().atom(event_name), None),
+                .expression_string_literal(span, self.ast().str(event_name), None),
             handler,
         ];
         if delegated {
