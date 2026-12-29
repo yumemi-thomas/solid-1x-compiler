@@ -33,6 +33,7 @@ impl<'a> AstDomTransform<'a, '_> {
         // from its own reference, not an outer marker.
         let saved_anchor = self.hydration_walk_anchor.take();
         let saved_walk = self.last_child_walk.take();
+        let saved_reserved = std::mem::take(&mut self.reserved_child_ids);
         let result = self.lower_dom_children_inner(
             element,
             tag_name,
@@ -43,6 +44,15 @@ impl<'a> AstDomTransform<'a, '_> {
             operations,
             dynamics,
         );
+        // A reserved marker id whose node never declared itself still has to
+        // exist before the first insert runs: declare it by position.
+        let unclaimed = std::mem::replace(&mut self.reserved_child_ids, saved_reserved);
+        if result.is_ok() {
+            for (index, name) in unclaimed {
+                let lookup = self.child_node_expression(element.span, element_id, index);
+                declarations.push(self.variable_statement(element.span, &name, lookup));
+            }
+        }
         self.hydration_walk_anchor = saved_anchor;
         self.last_child_walk = saved_walk;
         result
@@ -111,7 +121,7 @@ impl<'a> AstDomTransform<'a, '_> {
                             if filtered_index(child).is_some_and(|position| {
                                 self.detect_expressions(&filtered, position)
                             }) {
-                                let name = self.next_element_id();
+                                let name = self.child_element_id(child_node_index);
                                 let lookup = self.child_walk_expression(
                                     element.span,
                                     element_id,
@@ -149,7 +159,7 @@ impl<'a> AstDomTransform<'a, '_> {
                             if filtered_index(&element.children[index]).is_some_and(|position| {
                                 self.detect_expressions(&filtered, position)
                             }) {
-                                let name = self.next_element_id();
+                                let name = self.child_element_id(child_node_index);
                                 let lookup = self.child_element_expression(
                                     child.span,
                                     element_id,
@@ -304,7 +314,7 @@ impl<'a> AstDomTransform<'a, '_> {
                             .is_some_and(|position| self.detect_expressions(&filtered, position))
                         {
                             let child_tag = element_name(&child.opening_element.name)?;
-                            let name = self.next_element_id();
+                            let name = self.child_element_id(child_node_index);
                             let lookup = self.child_element_expression(
                                 child.span,
                                 element_id,
@@ -361,7 +371,7 @@ impl<'a> AstDomTransform<'a, '_> {
                             if filtered_index(child).is_some_and(|position| {
                                 self.detect_expressions(&filtered, position)
                             }) {
-                                let name = self.next_element_id();
+                                let name = self.child_element_id(child_node_index);
                                 let lookup = self.child_walk_expression(
                                     element.span,
                                     element_id,
@@ -393,7 +403,7 @@ impl<'a> AstDomTransform<'a, '_> {
                         && has_next_static_text(&element.children[run_end..])
                     {
                         template.push_both("<!>");
-                        let marker_name = self.next_element_id();
+                        let marker_name = self.child_element_id(child_node_index);
                         let lookup =
                             self.child_walk_expression(element.span, element_id, child_node_index);
                         declarations.push(self.variable_statement(
@@ -742,8 +752,9 @@ impl<'a> AstDomTransform<'a, '_> {
             });
         }
         if has_following_static_content(&children[following_start..]) {
+            let marker_name = self.reserve_child_id(*child_node_index);
             return Some(InsertMarker {
-                marker: self.child_walk_expression(span, element_id, *child_node_index),
+                marker: self.identifier_expression(span, &marker_name),
                 initial: None,
             });
         }
@@ -820,10 +831,11 @@ impl<'a> AstDomTransform<'a, '_> {
         if !self.slot_boxed_by_text(children, index)
             && self.next_child_is_template_node(children, index)
         {
-            return self.child_walk_expression(span, element_id, *child_node_index);
+            let marker_name = self.reserve_child_id(*child_node_index);
+            return self.identifier_expression(span, &marker_name);
         }
         template.push_both("<!>");
-        let marker_name = self.next_element_id();
+        let marker_name = self.child_element_id(*child_node_index);
         let lookup = self.child_walk_expression(span, element_id, *child_node_index);
         declarations.push(self.variable_statement(span, &marker_name, lookup));
         self.last_child_walk = Some((marker_name.clone(), *child_node_index));
@@ -962,7 +974,7 @@ impl<'a> AstDomTransform<'a, '_> {
     ) -> Result<String> {
         let tag_name = element_name(&child.opening_element.name)?;
         let mut child_template = crate::dom::template::TemplateHtml::open_tag(&tag_name);
-        let child_id = self.next_element_id();
+        let child_id = self.child_element_id(child_node_index);
         let mut child_declarations = std::vec::Vec::new();
         let mut child_operations = std::vec::Vec::new();
 

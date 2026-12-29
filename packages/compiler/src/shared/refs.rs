@@ -34,6 +34,18 @@ pub(crate) fn component_ref_property<'a, C: RefPropertyContext<'a>>(
     value: Expression<'a>,
     _setup: &mut std::vec::Vec<Statement<'a>>,
 ) -> Option<ObjectPropertyKind<'a>> {
+    // Babel strips non-null and `as` wrappers before it classifies a ref
+    // (`while (isTSNonNullExpression || isTSAsExpression) value = value.expression`),
+    // for components as for native elements. Without this `ref={el as any}`
+    // is neither an lvalue nor a function and the prop is dropped.
+    let mut value = value;
+    loop {
+        match value {
+            Expression::TSNonNullExpression(inner) => value = inner.unbox().expression,
+            Expression::TSAsExpression(inner) => value = inner.unbox().expression,
+            _ => break,
+        }
+    }
     let allocator = ctx.allocator();
     let ast = oxc_ast::AstBuilder::new(allocator);
     let object_property =

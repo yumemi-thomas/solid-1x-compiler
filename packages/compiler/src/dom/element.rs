@@ -70,6 +70,14 @@ pub(crate) struct AstDomTransform<'a, 'source> {
     /// (`getFirstChild`/`getNextSibling`) chain from it by name — the plain
     /// member walks re-derive from the root instead (equalized by traversal).
     pub(crate) last_child_walk: Option<(String, usize)>,
+    /// Ids promised to not-yet-lowered child nodes of the current parent,
+    /// keyed by walk position. A dynamic slot whose insert marker is the
+    /// following template node names that node before it is declared; the
+    /// node's own declaration then takes the reserved id. Babel passes the
+    /// following child's id (`nextChild`) the same way. Re-walking the
+    /// position at insert time instead (`parent.firstChild`) is wrong once an
+    /// earlier insert has added nodes in front of the marker.
+    pub(crate) reserved_child_ids: std::vec::Vec<(usize, String)>,
     /// Whether the current template root saw a delegated event handler or a
     /// spread (which may carry one); consumed at the root to emit a single
     /// `runHydrationEvents()` after setup.
@@ -163,6 +171,7 @@ impl<'a, 'source> AstDomTransform<'a, 'source> {
             semantic_trace: crate::semantic_trace::TraceRecorder::disabled(),
             hydration_walk_anchor: None,
             last_child_walk: None,
+            reserved_child_ids: std::vec::Vec::new(),
             has_hydratable_event: false,
             element_index: 0,
             this_index: 0,
@@ -394,17 +403,9 @@ impl<'a, 'source> AstDomTransform<'a, 'source> {
         let mut post_dynamics = std::vec::Vec::new();
         let mut regular_dynamics = std::vec::Vec::new();
         for slot in dynamics {
-            let state_key = slot.key.strip_prefix("prop:").unwrap_or(&slot.key);
-            let stateful = matches!(
-                crate::shared::constants::dom_with_state(&slot.tag_name, state_key),
-                Some(crate::shared::constants::DomPropertyState::Stateful)
-            );
-            if (!matches!(
-                slot.tag_name.to_ascii_uppercase().as_str(),
-                "VIDEO" | "AUDIO"
-            ) && stateful)
-                || (slot.tag_name.contains('-') && slot.key == "value")
-            {
+            // Babel 0.40.x: `if (key === "value" || key === "checked")` — on any
+            // tag — sets the property in its own effect after the others.
+            if slot.key == "value" || slot.key == "checked" {
                 post_dynamics.push(slot);
             } else {
                 regular_dynamics.push(slot);

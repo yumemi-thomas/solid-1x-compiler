@@ -20,6 +20,13 @@ pub(crate) fn lower_static_native_template<'a>(
 
     let tag_name = element_name(&element.opening_element.name)?;
 
+    // Babel assigns `_$owner` to every custom element under
+    // `contextToCustomElements`, with or without dynamic bindings, so such an
+    // element needs an id and cannot ride in a fully static template.
+    if ctx.should_capture_custom_element_context(element, &tag_name) {
+        return Ok(None);
+    }
+
     let mut template = crate::dom::template::TemplateHtml::open_tag(&tag_name);
 
     // Attributes only land in the emitted markup, not the validation variant.
